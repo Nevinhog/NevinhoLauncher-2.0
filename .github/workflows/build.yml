@@ -1,0 +1,35 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extrair projeto
+        run: unzip -q NevinhoLauncher.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar
+        working-directory: NevinhoLauncher-2.0
+        run: gradle assembleDebug --stacktrace
+
+      - name: Renomear APK
+        run: cp NevinhoLauncher/app/build/outputs/apk/debug/app-debug.apk NevinhoLauncher-1.0.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NevinhoLauncher-1.0
+          path: NevinhoLauncher-1.0.apk
